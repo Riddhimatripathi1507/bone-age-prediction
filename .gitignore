@@ -1,0 +1,16 @@
+# X-rays and weights must never be committed
+*.png
+*.zip
+*.pt
+*.pth
+data/raw/
+data/cache/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.tools/
+.pytest_cache/
+.DS_Store
+*.jpg
+*.jpeg
+*.dcm
