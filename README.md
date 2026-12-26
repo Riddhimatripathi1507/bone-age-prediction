@@ -45,6 +45,18 @@ python app.py --model best.pt
 
 The last command opens a demo page on your own computer. Look at the picture first: the tool gives a number even if there is no hand in it. Choosing the wrong sex shifts the estimate by about 23 months.
 
+## Website
+
+`site/` is a plain website: the results, the method, and a demo that runs the model inside the visitor's browser, so no X-ray is uploaded. Make its model files from `best.pt`, then open it on your computer:
+
+```
+pip install onnx==1.24.0
+PYTHONPATH=src python tools/export_web_model.py --model best.pt --out site/model
+python -m http.server 8000 --directory site
+```
+
+Then go to http://localhost:8000. The model files are not in the repository. The browser engine in `site/vendor` is ONNX Runtime Web 1.31.1 (MIT licence).
+
 ## Tests
 
 ```

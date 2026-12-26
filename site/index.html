@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bone age prediction</title>
+<meta name="claude:search" content="Website for a student machine learning project that estimates bone age from a child's hand X-ray. Visitors can choose an X-ray and the child's sex and get an estimate that runs in their own browser, then read the test results, the method and the limits. Dark X-ray film opening with a drawn hand, white and pale sections below. A portfolio site and live model demo.">
+<meta name="description" content="A student project that estimates bone age from a hand X-ray and tests how far off it is. For research and learning only.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="film" id="top">
+  <nav class="wrap" aria-label="Main">
+    <a class="home" href="#top">Bone age prediction</a>
+    <div class="links"><a href="#try">Try it</a><a href="#results">Results</a><a href="#method">Method</a><a href="#limits">Limits</a></div>
+  </nav>
+  <div class="wrap hero">
+    <div class="say">
+      <h1>Estimating a child’s bone age from one hand X-ray</h1>
+      <p>Bones in the hand change in a known order as a child grows. This model learned that order from 11,349 X-rays. On 1,425 new ones, it was off by 6.4 months on average.</p>
+      <p class="go"><a class="button" href="#try">Try the model</a> <a class="quiet" href="#results">See how it was tested</a></p>
+      <p class="notice">For research and learning only. Not a medical device and not a clinical assessment.</p>
+    </div>
+    <svg id="hand" viewBox="0 0 600 700" role="img" aria-label="Drawing of a child's left hand as an X-ray, with a growth plate, the wrist bones and the forearm labelled"></svg>
+  </div>
+</header>
+
+<main>
+<section class="box" id="try">
+  <div class="wrap">
+    <h2>Try the model</h2>
+    <p class="lead">The X-ray stays on your device. The model is downloaded to your browser and runs there, so no picture is uploaded or saved.</p>
+    <div class="tool">
+      <div class="view" id="drop">
+        <canvas id="seen" width="512" height="512" hidden aria-label="The X-ray as the model sees it"></canvas>
+        <div id="empty">
+          <label class="button" for="file">Choose an X-ray</label>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp">
+          <p>or drop a PNG or JPG here</p>
+        </div>
+      </div>
+      <form id="form">
+        <fieldset><legend>Child’s sex</legend>
+          <div class="pair"><label><input type="radio" name="sex" id="sex-girl" value="girl"><span>Girl</span></label><label><input type="radio" name="sex" id="sex-boy" value="boy"><span>Boy</span></label></div>
+          <p class="hint">The model needs this. A wrong choice moves the estimate by about 23 months.</p>
+        </fieldset>
+        <label class="tick"><input type="checkbox" id="sure"><span>This picture is an X-ray of one whole left hand. The model can’t check that, and gives a number for any picture.</span></label>
+        <div class="row"><button class="button" id="run">Estimate bone age</button><button type="button" class="plain" id="swap" hidden>Use another X-ray</button></div>
+        <div id="wait" hidden><progress id="bar" max="1" value="0"></progress><p id="stage"></p></div>
+        <p id="problem" role="alert" hidden></p>
+        <div id="answer" aria-live="polite" hidden>
+          <p class="big" id="age"></p><p id="months"></p>
+          <div class="scale"><i id="range"></i><b id="pin"></b></div>
+          <div class="ends"><span>Birth</span><span>19 years</span></div>
+          <p class="hint">The shaded band is 12 months either side. In testing, 85% of estimates were that close, so about 1 in 7 were further off.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>The X-ray cuts the error from 33 months to 6</h2>
+    <p class="lead">Average error on 1,425 X-rays that were kept aside until the design was final. Shorter is better.</p>
+    <div class="bars" id="bars"></div>
+    <div class="trio">
+      <p><b>85%</b> of estimates were within 12 months of the label</p>
+      <p><b>6.05</b> months average error for boys (773 X-rays)</p>
+      <p><b>6.77</b> months average error for girls (652 X-rays)</p>
+    </div>
+    <h3>The youngest and oldest children are the hardest</h3>
+    <p>Average error in months by bone age. The thin line is the 95% range, which is wide where there were few X-rays.</p>
+    <div class="ages" id="ages"></div>
+  </div>
+</section>
+
+<section class="film" id="method">
+  <div class="wrap">
+    <h2>How an X-ray becomes a number</h2>
+    <ol class="steps">
+      <li><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="15" y="5" width="90" height="80" fill="#123b40"/><rect x="34" y="5" width="52" height="80" fill="#cfe9e6"/></svg><h3>Pad to a square</h3><p>The gaps are filled with the film’s own background shade, then the picture is resized to 512 × 512. The hand is never stretched.</p></li>
+      <li><svg viewBox="0 0 120 90" aria-hidden="true"><g fill="#cfe9e6"><rect x="8" y="5" width="12" height="80"/><rect x="30" y="15" width="16" height="60"/><rect x="56" y="25" width="20" height="40"/><rect x="86" y="34" width="26" height="22"/></g></svg><h3>Read the image</h3><p>A ResNet-50 network, first trained on everyday photos, turns the X-ray into 2,048 numbers that describe it.</p></li>
+      <li><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="8" width="66" height="74" fill="#cfe9e6"/><rect x="82" y="8" width="28" height="74" fill="#ff7a59"/></svg><h3>Add the child’s sex</h3><p>Girls’ bones mature earlier, so the same X-ray means a different age. A small branch adds 32 numbers for sex.</p></li>
+      <li><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 62H112" stroke="#cfe9e6" stroke-width="6"/><path d="M22 52v20M48 52v20M74 52v20M100 52v20" stroke="#cfe9e6" stroke-width="3"/><path d="M61 54L50 24h22z" fill="#ff7a59"/></svg><h3>Give one age</h3><p>Two last layers combine everything into bone age in months. The model was trained for 20 rounds on a free Kaggle GPU.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="checks">
+  <div class="wrap">
+    <h2>What was checked before trusting the score</h2>
+    <dl>
+      <dt>Is the test fair?</dt><dd>The 1,425 test X-rays were never used for training or tuning. No identical file is in both sets.</dd>
+      <dt>Does knowing the sex help?</dt><dd>Yes. The same network without it was off by 8.1 months, which is 1.7 months worse.</dd>
+      <dt>Does it read the letter on the film instead of the bones?</dt><dd>Mostly not. Covering the letter marker added 0.11 months to the average error on 1,176 X-rays. But 0.5% of estimates moved by more than 6 months.</dd>
+      <dt>Would more contrast help?</dt><dd>Not reliably. It won on two of three pilot runs. The rule set beforehand asked for all three, so the plain X-rays were kept.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="coral" id="limits">
+  <div class="wrap">
+    <h2>What it can’t do</h2>
+    <ul>
+      <li><b>Guide care.</b> One child’s estimate can be off by more than a year. A clinician must judge bone age.</li>
+      <li><b>Spot early or late growth.</b> The data has no actual ages, so the model can’t compare bone age with real age.</li>
+      <li><b>Promise the same score elsewhere.</b> All the X-rays came from two US hospitals.</li>
+      <li><b>Notice a wrong picture.</b> It gives a number even when there is no hand in it.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="film">
+  <div class="wrap foot">
+    <div><h2>About this project</h2><p>Built by Riddhima Tripathi, a third-year Biomedical Engineering student, as an independent project with free tools.</p>
+    <p><a href="https://github.com/Riddhimatripathi1507/bone-age-prediction">Code and notebooks on GitHub</a></p></div>
+    <div><h2>Data</h2><p><a href="https://www.rsna.org/artificial-intelligence/ai-image-challenge/rsna-pediatric-bone-age-challenge-2017">RSNA Pediatric Bone Age Challenge (2017)</a>, used for non-commercial education. No X-ray from the dataset is shown on this site; the hand above is a drawing.</p>
+    <p>Halabi SS, Prevedello LM, Kalpathy-Cramer J, et al. The RSNA Pediatric Bone Age Machine Learning Challenge. <i>Radiology</i> 2019;290(2):498–503.</p></div>
+  </div>
+</footer>
+<script src="page.js"></script>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
