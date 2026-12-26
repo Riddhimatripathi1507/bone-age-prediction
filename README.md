@@ -2,6 +2,8 @@
 
 An independent project that trains a ResNet-50, with sex as a second input, to predict bone age in months.
 
+**Live website and demo: https://riddhimatripathi1507.github.io/bone-age-prediction/**
+
 **For research and learning only. This is not a medical device, and its output is not a clinical assessment.**
 
 ## Result
@@ -55,7 +57,7 @@ PYTHONPATH=src python tools/export_web_model.py --model best.pt --out site/model
 python -m http.server 8000 --directory site
 ```
 
-Then go to http://localhost:8000. The model files are not in the repository. The browser engine in `site/vendor` is ONNX Runtime Web 1.31.1 (MIT licence).
+Then go to http://localhost:8000. The model files are not on this branch; the live copy, with the trained weights in browser form, is on the `gh-pages` branch. The browser engine in `site/vendor` is ONNX Runtime Web 1.31.1 (MIT licence).
 
 ## Tests
 
@@ -70,4 +72,4 @@ Covering the letter markers on the films raises the average error by only 0.11 m
 
 The X-rays come from two US hospitals, so other places are untested. Each full model was trained once. The data has no actual ages, so the project cannot identify early or late growth.
 
-See [PROGRESS.md](PROGRESS.md) for every result and [data/README.md](data/README.md) for the data. The repository holds no X-rays and no trained weights.
+See [PROGRESS.md](PROGRESS.md) for every result and [data/README.md](data/README.md) for the data. The repository holds no X-rays. Trained weights are only on the `gh-pages` branch, for the website.
